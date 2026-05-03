@@ -1,0 +1,96 @@
+C ============================================================
+C   VEC3  --  Three-dimensional vector primitives
+C ============================================================
+C   The HAL/S VECTOR type already provides + - and DOT, but the
+C   flight build target (AP-101S, HAL/S-FC 21.6) does not always
+C   inline the cross product in a way that satisfies our worst
+C   case timing budget, so we provide hand-coded helpers here.
+C ============================================================
+
+PROGRAM VEC3;
+
+C ----------------------------------------------------------------
+C   VEC3_DOT  --  inner product of two 3-vectors
+C ----------------------------------------------------------------
+   FUNCTION VEC3_DOT (A, B) SCALAR;
+      DECLARE VECTOR(3) A, B;
+      RETURN A$(1)*B$(1) + A$(2)*B$(2) + A$(3)*B$(3);
+   CLOSE VEC3_DOT;
+
+C ----------------------------------------------------------------
+C   VEC3_NORM  --  Euclidean length of a 3-vector
+C ----------------------------------------------------------------
+   FUNCTION VEC3_NORM (V) SCALAR;
+      DECLARE VECTOR(3) V;
+      DECLARE S SCALAR;
+      S = V$(1)*V$(1) + V$(2)*V$(2) + V$(3)*V$(3);
+      RETURN SQRT(S);
+   CLOSE VEC3_NORM;
+
+C ----------------------------------------------------------------
+C   VEC3_UNIT  --  return V / |V|.
+C
+C   Returns the zero vector for inputs whose magnitude is below
+C   EPS_TINY in order to avoid producing a NaN that would later
+C   poison the EKF measurement update.
+C ----------------------------------------------------------------
+   FUNCTION VEC3_UNIT (V) VECTOR(3);
+      DECLARE VECTOR(3) V, U;
+      DECLARE M SCALAR;
+      M = VEC3_NORM(V);
+      IF M < EPS_NORM THEN
+         U = VECTOR(3)(0, 0, 0);
+      ELSE
+         U$(1) = V$(1) / M;
+         U$(2) = V$(2) / M;
+         U$(3) = V$(3) / M;
+      END;
+      RETURN U;
+   CLOSE VEC3_UNIT;
+
+C ----------------------------------------------------------------
+C   VEC3_CROSS  --  right-handed cross product, C = A x B
+C ----------------------------------------------------------------
+   FUNCTION VEC3_CROSS (A, B) VECTOR(3);
+      DECLARE VECTOR(3) A, B, C;
+      C$(1) = A$(2)*B$(3) - A$(3)*B$(2);
+      C$(2) = A$(3)*B$(1) - A$(1)*B$(3);
+      C$(3) = A$(1)*B$(2) - A$(2)*B$(1);
+      RETURN C;
+   CLOSE VEC3_CROSS;
+
+C ----------------------------------------------------------------
+C   VEC3_SCALE  --  multiply each component by a scalar
+C ----------------------------------------------------------------
+   FUNCTION VEC3_SCALE (V, S) VECTOR(3);
+      DECLARE VECTOR(3) V, R;
+      DECLARE S SCALAR;
+      R$(1) = V$(1)*S;
+      R$(2) = V$(2)*S;
+      R$(3) = V$(3)*S;
+      RETURN R;
+   CLOSE VEC3_SCALE;
+
+C ----------------------------------------------------------------
+C   VEC3_ANGLE_BETWEEN  --  unsigned angle (radians) between two
+C   vectors.  Uses the numerically robust 2*atan2 form rather
+C   than the naive acos(dot/|a||b|).
+C ----------------------------------------------------------------
+   FUNCTION VEC3_ANGLE_BETWEEN (A, B) SCALAR;
+      DECLARE VECTOR(3) A, B;
+      DECLARE NA, NB SCALAR;
+      NA = VEC3_NORM(A);
+      NB = VEC3_NORM(B);
+      RETURN 2 * ATAN2( VEC3_NORM( VEC3_SCALE(A, NB) - VEC3_SCALE(B, NA) ),
+                        VEC3_NORM( VEC3_SCALE(A, NB) + VEC3_SCALE(B, NA) ) );
+   CLOSE VEC3_ANGLE_BETWEEN;
+
+C ----------------------------------------------------------------
+C   VEC3_TRIPLE  --  scalar triple product, A . (B x C)
+C ----------------------------------------------------------------
+   FUNCTION VEC3_TRIPLE (A, B, C) SCALAR;
+      DECLARE VECTOR(3) A, B, C;
+      RETURN VEC3_DOT(A, VEC3_CROSS(B, C));
+   CLOSE VEC3_TRIPLE;
+
+CLOSE VEC3;

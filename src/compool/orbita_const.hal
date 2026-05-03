@@ -1,0 +1,46 @@
+C ============================================================
+C   ORBITA_CONST  --  Physical and conversion constants
+C ============================================================
+C   COMPOOL block providing the constants used across the
+C   library.  All values are taken from IERS Conventions (2010)
+C   and the WGS-84 datum.
+C ============================================================
+
+PROGRAM ORBITA_CONST;
+
+C   --- Mathematical -----------------------------------------
+   DECLARE PI     CONSTANT(3.14159265358979);
+   DECLARE TWOPI  CONSTANT(6.28318530717958);
+   DECLARE HALFPI CONSTANT(1.57079632679490);
+   DECLARE D2R    CONSTANT(0.01745329251994);   C deg -> rad
+   DECLARE R2D    CONSTANT(57.2957795130823);   C rad -> deg
+
+C   --- Earth ------------------------------------------------
+C   Gravitational parameter, km**3 / s**2 (WGS-84).
+   DECLARE MU_E   CONSTANT(398600.4418);
+
+C   Equatorial radius, km.
+   DECLARE RE_KM  CONSTANT(6378.137);
+
+C   Mean radius, km (used by eclipse model).
+   DECLARE RE_MEAN CONSTANT(6371.000);
+
+C   Second zonal harmonic.  IERS sign convention
+C   (positive value -> oblate Earth, equatorial bulge).
+   DECLARE J2     CONSTANT(1.082626683E-3);
+
+C   Sidereal rotation rate, rad/s.
+   DECLARE OMEGA_E CONSTANT(7.2921150E-5);
+
+C   --- Sun --------------------------------------------------
+C   Mean apparent radius of the Sun at 1 AU, rad.
+   DECLARE R_SUN_APP CONSTANT(4.6524E-3);
+
+C   Astronomical unit, km.
+   DECLARE AU_KM  CONSTANT(1.49597870700E8);
+
+C   --- Numerical --------------------------------------------
+   DECLARE EPS_TINY  CONSTANT(1.0E-12);
+   DECLARE EPS_NORM  CONSTANT(1.0E-8);
+
+CLOSE ORBITA_CONST;
